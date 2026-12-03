@@ -3,287 +3,531 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Vignesh Gunnala, Research</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<title>Vignesh Gunnala · Research</title>
+<meta name="description" content="Vignesh Gunnala: spatio-temporal machine learning for soil moisture, irrigation and climate-resilient agriculture. Applying for funded PhD positions, Fall 2027.">
+<meta property="og:title" content="Vignesh Gunnala · Research">
+<meta property="og:description" content="Spatio-temporal ML for soil moisture, irrigation and climate-resilient agriculture.">
+<meta name="theme-color" content="#070B08">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* Layout: one deep-green field band as hero, then a single reading column with a sticky section index on wide screens */
+/* Layout: cinematic dark single page. Full-height hero with a rain-into-soil canvas and rotating condensed headline,
+   then alternating content bands. Single dark look (deliberate), green-lime accent from the chosen "Field & Canopy" theme. */
 :root{
-  --canopy-900:#0F2E1D; --canopy-700:#166534; --lime:#84CC16; --lime-soft:#BEF264;
-  --bg:#F6F8F3; --surface:#FFFFFF; --fg:#16211A; --muted:#55645A; --line:#DCE3D6;
-  --accent:#166534; --accent-ink:#FFFFFF; --chip:#E8F0DF; --bar:#9DB59A; --bar-hi:#166534; --bar-warn:#C9D6C3;
-  --display:"Literata",Georgia,"Times New Roman",serif;
-  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+  --ink:#070B08; --ink-2:#0D1410; --panel:#111A14; --panel-2:#16221A; --line:#22332A;
+  --fg:#EEF3EC; --muted:#93A497; --dim:#5E6F63;
+  --canopy:#166534; --leaf:#22A35A; --lime:#A3E635; --lime-soft:#D9F99D; --water:#5EC8E5;
+  --display:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --gutter:max(20px,env(safe-area-inset-left,0px));
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0C1510; --surface:#122019; --fg:#E4ECE2; --muted:#9AAB9E; --line:#22352A;
-  --accent:#A3E635; --accent-ink:#0F2E1D; --chip:#1A2E22; --bar:#3E5A46; --bar-hi:#A3E635; --bar-warn:#2A3F31; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0C1510; --surface:#122019; --fg:#E4ECE2; --muted:#9AAB9E; --line:#22352A;
-  --accent:#A3E635; --accent-ink:#0F2E1D; --chip:#1A2E22; --bar:#3E5A46; --bar-hi:#A3E635; --bar-warn:#2A3F31; color-scheme:dark}
-
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.6;margin:0}
-a{color:var(--accent)} a:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
-.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.inner{max-width:1060px;margin:0 auto}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--fg);font-family:var(--body);font-stretch:100%;font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+::selection{background:var(--lime);color:var(--ink)}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1200px;margin:0 auto;padding-left:var(--gutter);padding-right:max(20px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--mono)}
+.eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime)}
+
+/* Loader */
+#loader{position:fixed;inset:0;z-index:100;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;animation:loaderOut .5s ease 1.7s forwards}
+#loader .n{font-family:var(--display);font-stretch:62%;font-weight:800;font-size:clamp(28px,5vw,44px);letter-spacing:.04em;text-transform:uppercase}
+#loader .p{font-family:var(--display);font-stretch:62%;font-weight:900;font-size:clamp(64px,14vw,150px);line-height:1;color:var(--lime);font-variant-numeric:tabular-nums}
+#loader .bar{width:min(320px,70vw);height:2px;background:var(--line);overflow:hidden}
+#loader .bar i{display:block;height:100%;background:var(--lime);transform-origin:left;animation:fill 1.6s cubic-bezier(.6,.1,.2,1) forwards}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes loaderOut{to{opacity:0;visibility:hidden}}
+
+/* Nav */
+header.nav{position:fixed;top:0;left:0;right:0;z-index:50;padding-top:env(safe-area-inset-top,0px);transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+header.nav.solid{background:rgba(7,11,8,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-color:var(--line)}
+header.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:20px}
+.logo{font-family:var(--display);font-weight:900;font-stretch:80%;font-size:22px;text-decoration:none;letter-spacing:.02em}
+.logo b{color:var(--lime)}
+nav.links{display:flex;gap:26px;font-size:14.5px}
+nav.links a{text-decoration:none;color:var(--muted);transition:color .2s}
+nav.links a:hover{color:var(--fg)}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;text-decoration:none;border:1px solid var(--line);transition:transform .2s,background .2s,border-color .2s;white-space:nowrap}
+.pill:hover{transform:translateY(-2px);border-color:var(--lime)}
+.pill.solid{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.pill.solid:hover{background:var(--lime-soft)}
+@media (max-width:900px){nav.links{display:none}}
 
 /* Hero */
-.hero{background:linear-gradient(135deg,var(--canopy-900) 0%,var(--canopy-700) 58%,var(--lime) 135%);color:#fff;position:relative;overflow:hidden}
-.hero .inner{padding-block:72px 56px;position:relative;z-index:1}
-.rows{position:absolute;inset:0;opacity:.13;background:repeating-linear-gradient(100deg,transparent 0 22px,#fff 22px 23px);mask-image:linear-gradient(90deg,transparent 30%,#000 100%);-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000 100%)}
-.eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
-.hero h1{font-family:var(--display);font-weight:600;font-size:clamp(40px,7vw,68px);line-height:1.04;margin:14px 0 18px;text-wrap:balance;letter-spacing:-.01em}
-.hero .lede{font-size:clamp(17px,2.2vw,20px);max-width:44ch;opacity:.95;margin:0 0 28px}
-.cta{display:flex;flex-wrap:wrap;gap:10px}
-.btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px;text-decoration:none;padding:11px 18px;border-radius:8px;border:1px solid transparent;cursor:pointer;font-family:var(--body)}
-.btn.primary{background:var(--lime-soft);color:#14290F}
-.btn.ghost{color:#fff;border-color:#ffffff66;background:transparent}
-.btn.ghost:hover{background:#ffffff14}
-.status{margin-top:34px;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;opacity:.9}
-.status b{font-weight:600}
+.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
+#field{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:
+  radial-gradient(60% 55% at 72% 30%,rgba(163,230,53,.16),transparent 70%),
+  radial-gradient(50% 60% at 15% 90%,rgba(22,101,52,.35),transparent 70%),
+  linear-gradient(180deg,rgba(7,11,8,.2) 0%,rgba(7,11,8,0) 40%,rgba(7,11,8,.85) 100%)}
+.hero-photo{position:absolute;right:max(0px,calc((100vw - 1200px)/2 - 40px));top:50%;transform:translateY(-58%);width:min(46vw,560px);aspect-ratio:1;z-index:-1;object-fit:cover;opacity:.92;
+  -webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent 100%);mask-image:radial-gradient(closest-side,#000 55%,transparent 100%);filter:saturate(.9) contrast(1.05)}
+.hero .wrap{width:100%;padding-block:140px 56px}
+.hero .hi{font-family:var(--mono);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+.hero .hi b{color:var(--fg);font-weight:500}
+.rotator{font-family:var(--display);font-weight:900;font-stretch:64%;text-transform:uppercase;line-height:.9;font-size:clamp(50px,11vw,168px);letter-spacing:-.005em;margin:0;display:grid;overflow:hidden;padding-bottom:.04em}
+.rotator span.set{grid-area:1/1;display:flex;flex-direction:column;transform:translateY(105%);opacity:0;transition:transform .9s cubic-bezier(.7,0,.2,1),opacity .6s}
+.rotator span.set.on{transform:none;opacity:1}
+.rotator span.set.off{transform:translateY(-105%);opacity:0}
+.rotator em{font-style:normal;color:var(--lime)}
+.hero-foot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:30px;align-items:end;margin-top:34px}
+.hero-foot p{max-width:52ch;color:#C9D4CB;margin:0;font-size:clamp(16px,1.6vw,19px)}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+.scroll-cue{display:flex;align-items:center;gap:10px;margin-top:44px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.scroll-cue i{width:40px;height:1px;background:var(--dim);position:relative;overflow:hidden}
+.scroll-cue i::after{content:"";position:absolute;inset:0;background:var(--lime);animation:cue 2.2s ease-in-out infinite}
+@keyframes cue{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}
+@media (max-width:760px){.hero-foot{grid-template-columns:minmax(0,1fr)}.hero-photo{width:78vw;right:-14vw;top:120px;transform:none;opacity:.42}}
 
-/* Body */
-main .inner{display:grid;grid-template-columns:180px minmax(0,1fr);gap:56px;padding-block:56px 80px}
-nav.index{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:start;display:flex;flex-direction:column;gap:6px;font-size:14px}
-nav.index a{color:var(--muted);text-decoration:none;padding:3px 0}
-nav.index a:hover{color:var(--fg)}
-section{padding-block:8px 44px;border-bottom:1px solid var(--line);margin-bottom:44px;scroll-margin-top:24px}
-section:last-child{border-bottom:0;margin-bottom:0}
-h2{font-family:var(--display);font-weight:600;font-size:30px;line-height:1.2;margin:0 0 6px;text-wrap:balance}
-.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
-p{max-width:66ch}
-.muted{color:var(--muted)}
+/* Marquee */
+.marquee{border-block:1px solid var(--line);background:var(--ink-2);overflow:hidden;white-space:nowrap}
+.marquee .track{display:inline-flex;gap:48px;padding-block:18px;animation:marq 40s linear infinite;font-family:var(--display);font-stretch:70%;font-weight:700;font-size:22px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+.marquee .track span::before{content:"✦";color:var(--lime);margin-right:48px;font-size:14px;vertical-align:middle}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* Sections */
+section{padding-block:120px;scroll-margin-top:68px}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:end;margin-bottom:56px}
+h2{font-family:var(--display);font-weight:900;font-stretch:66%;text-transform:uppercase;font-size:clamp(44px,7vw,92px);line-height:.92;margin:12px 0 0;text-wrap:balance}
+h2 em{font-style:normal;color:var(--lime)}
+.sec-head p{color:var(--muted);margin:0;max-width:52ch}
+@media (max-width:820px){.sec-head{grid-template-columns:minmax(0,1fr);gap:18px}section{padding-block:84px}}
+
+/* About */
+.about{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;align-items:center}
+.card3d{perspective:1000px}
+.portrait{position:relative;aspect-ratio:4/5;max-width:420px;width:100%;border-radius:24px;overflow:hidden;background:linear-gradient(160deg,var(--panel-2),var(--ink-2));border:1px solid var(--line);transform:rotateY(-10deg) rotateX(4deg) rotate(-2deg);transition:transform .4s ease;box-shadow:0 40px 80px -30px rgba(0,0,0,.8),0 0 0 1px rgba(163,230,53,.05)}
+.portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.portrait .mono-mark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:900;font-stretch:62%;font-size:180px;color:transparent;-webkit-text-stroke:1.5px rgba(163,230,53,.55);background:radial-gradient(70% 60% at 50% 35%,rgba(163,230,53,.14),transparent 70%)}
+.portrait .badge{position:absolute;left:16px;bottom:16px;right:16px;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:rgba(7,11,8,.75);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:13px;font-weight:600}
+.badge .dot{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 0 rgba(163,230,53,.6);animation:pulse 2s infinite;flex-shrink:0}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(163,230,53,0)}100%{box-shadow:0 0 0 0 rgba(163,230,53,0)}}
+.about h3{font-family:var(--display);font-weight:800;font-stretch:72%;font-size:clamp(36px,5vw,56px);line-height:1;margin:10px 0 20px;text-transform:uppercase}
+.about p{color:#C9D4CB;max-width:62ch}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:30px;padding-top:26px;border-top:1px solid var(--line)}
+.facts b{display:block;font-family:var(--display);font-stretch:75%;font-size:20px;font-weight:800}
+.facts span{font-size:13.5px;color:var(--muted)}
+@media (max-width:860px){.about{grid-template-columns:minmax(0,1fr);gap:44px}.portrait{margin-inline:auto;transform:rotate(-2deg)}.facts{grid-template-columns:minmax(0,1fr)}}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat{padding:34px 24px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat .v{font-family:var(--display);font-weight:900;font-stretch:62%;font-size:clamp(48px,6vw,78px);line-height:1;color:var(--fg);font-variant-numeric:tabular-nums}
+.stat .v small{font-size:.45em;color:var(--lime);margin-left:4px}
+.stat .l{color:var(--muted);font-size:14px;margin-top:10px;max-width:22ch}
+@media (max-width:820px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}}
 
 /* Featured study */
-.feature-head{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 22px}
-.tag{font-family:var(--mono);font-size:12px;padding:4px 10px;border-radius:999px;background:var(--chip);color:var(--fg)}
-.tag.warn{border:1px dashed var(--muted);background:transparent}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:24px 0}
-.stat{background:var(--surface);padding:16px 18px}
-.stat .v{font-family:var(--display);font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
-.stat .l{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.35}
-.chart{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px 20px 14px;margin:8px 0 18px}
-.chart h3{font-size:15px;margin:0 0 4px}
-.chart .sub{font-size:13px;color:var(--muted);margin:0 0 16px}
-.bars{display:grid;gap:10px}
-.bar{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr) 52px;align-items:center;gap:12px;font-size:13.5px}
-.track{height:14px;background:var(--chip);border-radius:3px;position:relative}
-.fill{height:100%;border-radius:3px;background:var(--bar)}
-.bar.hi .fill{background:var(--bar-hi)} .bar.hi .name{font-weight:600}
-.bar.opt .fill{background:repeating-linear-gradient(45deg,var(--bar) 0 4px,var(--bar-warn) 4px 8px)}
-.num{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
-.axis{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr) 52px;gap:12px;margin-top:6px}
-.axis div:nth-child(2){display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted)}
-.finding{border-left:3px solid var(--accent);padding:4px 0 4px 16px;margin:20px 0}
-.finding p{margin:0;font-size:15.5px}
+.featured{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:48px;align-items:start}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px}
+.chart h4{margin:0 0 4px;font-size:16px}
+.chart .sub{font-size:13px;color:var(--muted);margin:0 0 24px}
+.bars{display:grid;gap:16px}
+.bar .row{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin-bottom:7px}
+.bar .row .num{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--fg)}
+.track{height:12px;border-radius:6px;background:var(--ink-2);overflow:hidden}
+.fill{height:100%;border-radius:6px;background:#3D5A46;width:var(--w);transform-origin:left}
+.bar.hi .fill{background:linear-gradient(90deg,var(--canopy),var(--lime))}
+.bar.hi .row span:first-child{color:var(--lime);font-weight:600}
+.bar.opt .fill{background:repeating-linear-gradient(45deg,#3D5A46 0 5px,#24362B 5px 10px)}
+.axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:12px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:18px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.findings{display:grid;gap:16px}
+.finding{padding:22px 24px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.finding .k{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--lime);margin-bottom:8px}
+.finding p{margin:0;color:#C9D4CB;font-size:15.5px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.tag{font-family:var(--mono);font-size:12px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.tag.lime{border-color:rgba(163,230,53,.4);color:var(--lime)}
+@media (max-width:900px){.featured{grid-template-columns:minmax(0,1fr)}}
 
-/* Interests */
-.interests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 32px;margin-top:20px}
-.interests h3{font-size:16px;margin:0 0 4px}
-.interests p{margin:0;font-size:14.5px;color:var(--muted)}
+/* Projects */
+.projects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.proj{position:relative;display:flex;flex-direction:column;border-radius:20px;background:var(--panel);border:1px solid var(--line);overflow:hidden;transition:transform .3s,border-color .3s}
+.proj:hover{transform:translateY(-6px);border-color:rgba(163,230,53,.45)}
+.proj .art{height:170px;position:relative;border-bottom:1px solid var(--line);overflow:hidden}
+.proj .art canvas{width:100%;height:100%;display:block}
+.proj .body{padding:24px;display:flex;flex-direction:column;gap:12px;flex:1}
+.proj .meta{font-family:var(--mono);font-size:12px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
+.proj h4{font-family:var(--display);font-stretch:80%;font-weight:800;font-size:23px;line-height:1.12;margin:0}
+.proj p{margin:0;color:var(--muted);font-size:15px}
+.proj .foot{margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.proj .foot a{font-size:14px;font-weight:600;color:var(--lime);text-decoration:none}
+.proj .foot a:hover{text-decoration:underline}
+@media (max-width:980px){.projects{grid-template-columns:minmax(0,1fr)}}
 
-/* Timeline entries */
-.entry{display:grid;grid-template-columns:120px minmax(0,1fr);gap:20px;padding-block:18px;border-top:1px solid var(--line)}
-.entry:first-of-type{border-top:0}
-.when{font-family:var(--mono);font-size:13px;color:var(--muted);padding-top:3px}
-.entry h3{font-size:17px;margin:0 0 2px}
-.entry .where{font-size:14px;color:var(--muted);margin-bottom:8px}
-.entry ul{margin:0;padding-left:18px;max-width:64ch}
-.entry li{margin-bottom:4px;font-size:15px}
-.cite{font-size:15px;max-width:66ch}
-.cite i{font-style:italic}
+/* Timeline */
+.timeline{display:grid;gap:0}
+.tl{display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:32px;padding-block:30px;border-top:1px solid var(--line);align-items:baseline}
+.tl:last-child{border-bottom:1px solid var(--line)}
+.tl .when{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.tl h4{margin:0 0 4px;font-family:var(--display);font-stretch:85%;font-weight:700;font-size:22px}
+.tl .where{color:var(--muted);font-size:15px;margin-bottom:10px}
+.tl ul{margin:0;padding-left:18px;color:#C9D4CB;font-size:15.5px;max-width:70ch}
+.tl li{margin-bottom:6px}
+.tl .kind{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--lime);border:1px solid rgba(163,230,53,.35);padding:4px 10px;border-radius:999px;white-space:nowrap}
+@media (max-width:820px){.tl{grid-template-columns:minmax(0,1fr);gap:8px}.tl .kind{justify-self:start;order:-1}}
+
+/* Publications */
+.pubs{display:grid;gap:18px}
+.pub{display:grid;grid-template-columns:110px minmax(0,1fr);gap:28px;padding:28px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
+.pub .status{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.pub .status.ok{color:var(--lime)} .pub .status.prep{color:var(--water)}
+.pub .title{font-family:var(--display);font-stretch:85%;font-weight:700;font-size:21px;line-height:1.25;margin:0 0 8px}
+.pub .authors{color:var(--muted);font-size:15px;margin:0 0 12px}
+.pub .authors b{color:var(--fg);font-weight:600}
+.pub a{color:var(--lime);font-size:14px;font-weight:600;text-decoration:none;margin-right:18px}
+.pub a:hover{text-decoration:underline}
+@media (max-width:640px){.pub{grid-template-columns:minmax(0,1fr);gap:10px}}
 
 /* Skills */
-.skills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:18px}
-.skills h3{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:500}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips span{font-size:13.5px;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.skills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.skill{padding:24px;border-radius:18px;border:1px solid var(--line);background:var(--ink-2)}
+.skill h4{font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--lime);margin:0 0 14px}
+.skill ul{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:15px;color:#C9D4CB}
+@media (max-width:1000px){.skills{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.skills{grid-template-columns:minmax(0,1fr)}}
 
 /* Contact */
-.contact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
-.ci{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;min-width:0}
-.ci .k{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.ci .val{font-size:15px;user-select:all;overflow-wrap:anywhere}
-.ci button{font:500 13px var(--body);padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;flex-shrink:0}
-footer{font-size:13px;color:var(--muted);padding-block:0 40px}
+.contact{position:relative;overflow:hidden;background:radial-gradient(70% 90% at 50% 120%,rgba(22,101,52,.55),transparent 70%),var(--ink-2);border-top:1px solid var(--line)}
+.contact h2{font-size:clamp(52px,10vw,140px);text-align:center}
+.contact .lead{text-align:center;color:#C9D4CB;max-width:56ch;margin:22px auto 40px}
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:980px;margin:0 auto}
+.cbox{padding:22px;border-radius:16px;background:rgba(17,26,20,.75);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-width:0;text-decoration:none;transition:border-color .2s,transform .2s}
+a.cbox:hover{border-color:var(--lime);transform:translateY(-3px)}
+.cbox .k{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.cbox .v{font-weight:600;font-size:16px;overflow-wrap:anywhere}
+.cbox button{align-self:flex-start;margin-top:6px;font:600 13px var(--body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
+.cbox button:hover{border-color:var(--lime)}
+.center-cta{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:40px}
+@media (max-width:760px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+footer{padding-block:34px calc(34px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);color:var(--dim);font-size:13.5px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
-@media (max-width:860px){
-  main .inner{grid-template-columns:minmax(0,1fr);gap:0}
-  nav.index{display:none}
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .skills{grid-template-columns:minmax(0,1fr)}
+/* Reveal (content stays visible without JS) */
+.js .rv{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+.js .bar .fill{transform:scaleX(0);transition:transform 1.3s cubic-bezier(.2,.7,.2,1)}
+.js .chart.in .bar .fill{transform:scaleX(1)}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  #loader{display:none}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .js .rv{opacity:1;transform:none}
+  .js .bar .fill{transform:none}
 }
-@media (max-width:560px){
-  .interests,.contact{grid-template-columns:minmax(0,1fr)}
-  .entry{grid-template-columns:minmax(0,1fr);gap:4px}
-  .bar,.axis{grid-template-columns:minmax(0,1fr) 46px}
-  .bar .name{grid-column:1 / -1}
-  .axis div:first-child{display:none}
-  .axis{grid-template-columns:minmax(0,1fr) 46px}
-}
-@media (prefers-reduced-motion:no-preference){.fill{transition:width .6s ease}}
 </style>
 </head>
 <body>
+<script>document.documentElement.classList.add('js')</script>
 
-<header class="hero">
-  <div class="rows" aria-hidden="true"></div>
-  <div class="inner gutter">
-    <div class="eyebrow">PhD applicant · Fall 2027 · Limerick, Ireland</div>
-    <h1>Vignesh Gunnala</h1>
-    <p class="lede">Applied and geospatial machine learning for agricultural and water systems, with a focus on honest validation of models built on environmental data.</p>
-    <div class="cta">
-      <a class="btn primary" href="#research">See the soil-moisture study</a>
-      <a class="btn ghost" href="https://github.com/vigneshgunnala/smd-heldout-validation" target="_blank" rel="noopener">Code &amp; data on GitHub</a>
-      <a class="btn ghost" href="#contact">Contact</a>
-    </div>
-    <div class="status">
-      <span><b>Seeking:</b> fully funded PhD (RA/TA)</span>
-      <span><b>Fields:</b> agricultural &amp; biological engineering, hydrology, water management</span>
-    </div>
+<div id="loader" aria-hidden="true">
+  <div class="n">Vignesh Gunnala</div>
+  <div class="p"><span id="pct">0</span>%</div>
+  <div class="bar"><i></i></div>
+</div>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="logo" href="#top">VG<b>.</b></a>
+    <nav class="links" aria-label="Sections">
+      <a href="#about">About</a>
+      <a href="#research">Research</a>
+      <a href="#projects">Projects</a>
+      <a href="#experience">Experience</a>
+      <a href="#publications">Publications</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a class="pill solid" href="Vignesh_Gunnala_CV.pdf" target="_blank" rel="noopener">Download CV</a>
   </div>
 </header>
 
-<main>
-  <div class="inner gutter">
-    <nav class="index" aria-label="Sections">
-      <a href="#research">Featured research</a>
-      <a href="#interests">Research interests</a>
-      <a href="#experience">Research experience</a>
-      <a href="#publication">Publication</a>
-      <a href="#education">Education</a>
-      <a href="#skills">Methods &amp; tools</a>
-      <a href="#contact">Contact</a>
-    </nav>
+<main id="top">
+  <section class="hero" style="padding:0">
+    <canvas id="field" aria-hidden="true"></canvas>
+    <img class="hero-photo" src="photo.jpg" alt="" onerror="this.remove()">
+    <div class="wrap">
+      <div class="hi">Hi, I'm <b>Vignesh Gunnala</b> · PhD applicant, Fall 2027</div>
+      <h1 class="rotator" id="rotator" aria-label="Spatio-temporal machine learning for climate-resilient agriculture">
+        <span class="set on" aria-hidden="true"><span>Soil moisture</span><em>modelling</em></span>
+        <span class="set" aria-hidden="true"><span>Spatio-temporal</span><em>machine learning</em></span>
+        <span class="set" aria-hidden="true"><span>Climate-resilient</span><em>agriculture</em></span>
+        <span class="set" aria-hidden="true"><span>Explainable</span><em>AI for farms</em></span>
+      </h1>
+      <div class="hero-foot">
+        <p>I build machine-learning models of soil, water and weather, and test them the hard way: at sites the model has never seen. My aim is irrigation and drought guidance that farmers can trust.</p>
+        <div class="hero-actions">
+          <a class="pill solid" href="#research">See my research</a>
+          <a class="pill" href="https://github.com/vigneshgunnala/smd-heldout-validation" target="_blank" rel="noopener">Code on GitHub ↗</a>
+        </div>
+      </div>
+      <div class="scroll-cue"><i></i>Scroll to explore</div>
+    </div>
+  </section>
 
-    <div>
-      <section id="research">
-        <div class="kicker">Featured research · Independent study</div>
-        <h2>Predicting soil-moisture deficit from weather alone</h2>
-        <div class="feature-head">
-          <span class="tag">Sole author</span>
-          <span class="tag">Random forest · station-held-out CV</span>
-          <span class="tag warn">Manuscript in preparation</span>
-        </div>
-        <p>After two years living in Ireland, I noticed how uneven the rainfall is and wondered how farmers decide when to irrigate without soil-moisture sensors. This study asks whether daily soil-moisture deficit can be predicted from rainfall, temperature and wind alone, and how far those predictions hold up at a station the model has never seen.</p>
-
-        <div class="stats">
-          <div class="stat"><div class="v">9,847</div><div class="l">station-days, 2015–2023</div></div>
-          <div class="stat"><div class="v">0.880</div><div class="l">R² at unseen stations</div></div>
-          <div class="stat"><div class="v">2.23 mm</div><div class="l">MAE at unseen stations</div></div>
-          <div class="stat"><div class="v">+56%</div><div class="l">true error vs. a random split</div></div>
-        </div>
-
-        <div class="chart" role="img" aria-label="R squared by model: climatology 0.322, water-balance baseline 0.644, weather-only random forest at held-out stations 0.880, full instrumentation 0.907, weather-only with random split 0.953.">
-          <h3>How much of the variation each approach explains (R²)</h3>
-          <p class="sub">Athenry, Valentia and Moore Park synoptic stations, Met Éireann data</p>
-          <div class="bars">
-            <div class="bar"><span class="name">Climatology</span><div class="track"><div class="fill" style="width:32.2%"></div></div><span class="num">0.322</span></div>
-            <div class="bar"><span class="name">Water-balance baseline</span><div class="track"><div class="fill" style="width:64.4%"></div></div><span class="num">0.644</span></div>
-            <div class="bar hi"><span class="name">Weather-only RF, unseen station</span><div class="track"><div class="fill" style="width:88%"></div></div><span class="num">0.880</span></div>
-            <div class="bar"><span class="name">Full instrumentation, unseen station</span><div class="track"><div class="fill" style="width:90.7%"></div></div><span class="num">0.907</span></div>
-            <div class="bar opt"><span class="name">Weather-only RF, random split</span><div class="track"><div class="fill" style="width:95.3%"></div></div><span class="num">0.953</span></div>
-          </div>
-          <div class="axis"><div></div><div><span>0</span><span>0.25</span><span>0.5</span><span>0.75</span><span>1.0</span></div><div></div></div>
-        </div>
-
-        <div class="finding"><p><b>Main finding.</b> On series with lag-1 autocorrelation of 0.98, a random train–test split makes the model look far better than it is. Holding out whole stations raises MAE from 1.43 to 2.23 mm (56% higher) and RMSE by 58%. The hatched bar above is the number most papers would report.</p></div>
-        <div class="finding"><p><b>Practical result.</b> Weather-only predictions land within 0.33 mm MAE of a model with full instrumentation and clearly beat the conventional water-balance baseline. That makes sensor-free irrigation guidance a realistic option for farms without probes.</p></div>
-        <p class="muted" style="font-size:14.5px">Leave-one-year-out R² 0.878. Hardest case: Moore Park in the 2018 drought (R² 0.745, MAE 6.90 mm). Autoregressive forms of the target were excluded throughout.</p>
-      </section>
-
-      <section id="interests">
-        <div class="kicker">Where I want to go next</div>
-        <h2>Research interests</h2>
-        <div class="interests">
-          <div><h3>Precision irrigation &amp; water management</h3><p>Predicting crop water demand and soil-moisture deficit to support variable-rate and scheduled irrigation.</p></div>
-          <div><h3>Validation on environmental data</h3><p>Spatial and temporal cross-validation that gives honest error estimates on autocorrelated series.</p></div>
-          <div><h3>Remote sensing &amp; geospatial ML</h3><p>Combining station, satellite and in-field data to scale predictions beyond instrumented sites.</p></div>
-          <div><h3>Decision support for farmers</h3><p>Turning model outputs into usable guidance, including retrieval-augmented assistants built on agronomic sources.</p></div>
-        </div>
-      </section>
-
-      <section id="experience">
-        <div class="kicker">Thesis and project work</div>
-        <h2>Research experience</h2>
-        <div class="entry">
-          <div class="when">2026</div>
-          <div><h3>Soil-moisture deficit prediction (independent)</h3><div class="where">Independent researcher, Ireland</div>
-          <ul><li>Designed and ran the study above end to end: data assembly, FAO-56 water-balance baseline, random forest models, blocked and leave-one-station-out validation.</li><li>Published code, data and outputs openly on GitHub.</li></ul></div>
-        </div>
-        <div class="entry">
-          <div class="when">2024–2025</div>
-          <div><h3>MSc thesis: AI-driven smart irrigation</h3><div class="where">Technological University of the Shannon (TUS), Limerick</div>
-          <ul><li>Predicted Net Irrigation Requirement from Met Éireann weather data (2010–2024) across seven counties: Cork, Dublin, Galway, Kerry, Limerick, Mayo and Waterford.</li><li>Compared Random Forest, XGBoost and LSTM models.</li><li>Extended the work into a RAG chatbot for irrigation guidance, evaluated with RAGAS metrics.</li></ul></div>
-        </div>
-        <div class="entry">
-          <div class="when">B.Tech</div>
-          <div><h3>Drone-based object detection for smart farming</h3><div class="where">ConectYu, Hyderabad</div>
-          <ul><li>Built a YOLOv5 pipeline to detect objects in drone imagery of farmland. This work led to the publication below.</li></ul></div>
-        </div>
-        <div class="entry">
-          <div class="when">B.Tech</div>
-          <div><h3>Peer teaching and demonstration</h3><div class="where">Vel Tech University, Chennai</div>
-          <ul><li>Led a number of classes and demonstrations for fellow students.</li></ul></div>
-        </div>
-      </section>
-
-      <section id="publication">
-        <div class="kicker">Peer-reviewed</div>
-        <h2>Publication</h2>
-        <p class="cite">Gunnala, R., Umanandhini, D., &amp; Gunnala, V. (2024). Dynamic object detection for smart farming using drone technology. <i>ICRTACES 2024, AIP Conference Proceedings</i>, 3345(1), Article 020190.</p>
-      </section>
-
-      <section id="education">
-        <div class="kicker">Degrees</div>
-        <h2>Education</h2>
-        <div class="entry">
-          <div class="when">2025</div>
-          <div><h3>MSc Data Analytics</h3><div class="where">Technological University of the Shannon (TUS), Limerick · NFQ Level 9</div>
-          <ul><li>Strongest modules: Research Methods, Interpretation of Data, Statistics for Data Analytics.</li></ul></div>
-        </div>
-        <div class="entry">
-          <div class="when">B.Tech</div>
-          <div><h3>B.Tech Computer Science &amp; Engineering</h3><div class="where">Vel Tech University, Chennai · CGPA 8.51 / 10</div></div>
-        </div>
-      </section>
-
-      <section id="skills">
-        <div class="kicker">Toolkit</div>
-        <h2>Methods &amp; tools</h2>
-        <div class="skills">
-          <div><h3>Modelling</h3><div class="chips"><span>Random Forest</span><span>XGBoost</span><span>LSTM</span><span>YOLOv5</span><span>SHAP</span><span>Time-series forecasting</span></div></div>
-          <div><h3>Hydrology &amp; validation</h3><div class="chips"><span>FAO-56</span><span>Evapotranspiration</span><span>Water-balance modelling</span><span>Blocked CV</span><span>Leave-one-station-out CV</span></div></div>
-          <div><h3>Data &amp; GenAI</h3><div class="chips"><span>Python</span><span>R</span><span>Met Éireann data</span><span>RAG</span><span>RAGAS</span><span>Dashboards</span></div></div>
-        </div>
-      </section>
-
-      <section id="contact">
-        <div class="kicker">Get in touch</div>
-        <h2>Contact</h2>
-        <p class="muted">I'm happy to discuss funded PhD positions in irrigation, hydrology and agricultural data science.</p>
-        <div class="contact">
-          <div class="ci"><div style="min-width:0"><div class="k">Email</div><div class="val" id="email">vigneshgunnala440@gmail.com</div></div><button id="copy-email" type="button">Copy</button></div>
-          <div class="ci"><div style="min-width:0"><div class="k">LinkedIn</div><div class="val"><a href="https://www.linkedin.com/in/vignesh-gunnala-5547711b4/" target="_blank" rel="noopener">vignesh-gunnala</a></div></div></div>
-          <div class="ci"><div style="min-width:0"><div class="k">Research code</div><div class="val"><a href="https://github.com/vigneshgunnala/smd-heldout-validation" target="_blank" rel="noopener">github.com/vigneshgunnala</a></div></div></div>
-          <div class="ci"><div style="min-width:0"><div class="k">Projects</div><div class="val"><a href="https://github.com/Vignesh22-hub" target="_blank" rel="noopener">github.com/Vignesh22-hub</a></div></div></div>
-        </div>
-      </section>
+  <div class="marquee" aria-hidden="true">
+    <div class="track">
+      <span>Soil moisture deficit</span><span>FAO-56 evapotranspiration</span><span>Leave-one-station-out validation</span><span>Drought &amp; climate extremes</span><span>Sentinel-1/2 · SMAP</span><span>SHAP explainability</span><span>Smart irrigation</span><span>Met Éireann data</span>
+      <span>Soil moisture deficit</span><span>FAO-56 evapotranspiration</span><span>Leave-one-station-out validation</span><span>Drought &amp; climate extremes</span><span>Sentinel-1/2 · SMAP</span><span>SHAP explainability</span><span>Smart irrigation</span><span>Met Éireann data</span>
     </div>
   </div>
+
+  <section id="about">
+    <div class="wrap about">
+      <div class="card3d rv">
+        <div class="portrait" id="portrait">
+          <div class="mono-mark">VG</div>
+          <img src="photo.jpg" alt="Portrait of Vignesh Gunnala" style="object-position:50% 30%" onerror="this.remove()">
+          <div class="badge"><span class="dot"></span>Open to funded PhD positions · Fall 2027</div>
+        </div>
+      </div>
+      <div class="rv">
+        <div class="eyebrow">About me</div>
+        <h3>Hello, I'm Vignesh.</h3>
+        <p>I'm a data analytics and computer science researcher based in Limerick, Ireland. My work sits where machine learning meets agro-meteorology: predicting soil moisture deficit and irrigation need from routine weather data, and checking whether those predictions still hold at new sites and in extreme years like the 2018 Irish drought.</p>
+        <p>Living in Ireland, I noticed how uneven the rainfall is and started asking how farmers decide when to water without soil sensors. That question grew into my MSc thesis and then an independent study, now prepared as a manuscript for the <i>Irish Journal of Agricultural and Food Research</i>. For my PhD I want to extend it with satellite Earth observation and uncertainty-aware forecasting.</p>
+        <div class="facts">
+          <div><b>MSc Data Analytics</b><span>TUS Limerick, 2025</span></div>
+          <div><b>B.Tech CSE · 8.51/10</b><span>Vel Tech, Chennai, 2024</span></div>
+          <div><b>Based in Ireland</b><span>Limerick · open to relocate to the USA</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="stats rv">
+      <div class="stat"><div class="v" data-count="9847">9,847</div><div class="l">station-days of Met Éireann data modelled</div></div>
+      <div class="stat"><div class="v" data-count="0.880" data-dec="3">0.880</div><div class="l">R² at weather stations the model never saw</div></div>
+      <div class="stat"><div class="v"><span data-count="56">56</span><small>%</small></div><div class="l">more error than a random split admits</div></div>
+      <div class="stat"><div class="v"><span data-count="15">15</span><small>yrs</small></div><div class="l">of daily weather across seven Irish counties</div></div>
+    </div>
+  </div>
+
+  <section id="research">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div><div class="eyebrow">Featured research · Sole author</div><h2>Random splits <em>flatter</em> the model</h2></div>
+        <p>Station-held-out validation of soil moisture deficit models, using Met Éireann data from Valentia, Athenry and Moore Park, 2015–2023. Manuscript prepared for the <i>Irish Journal of Agricultural and Food Research</i>.</p>
+      </div>
+      <div class="featured">
+        <div class="chart rv" id="chart" role="img" aria-label="R squared by approach: day-of-year climatology 0.322, water-balance baseline 0.644, weather-only random forest at unseen stations 0.880, fully instrumented model at unseen stations 0.907, weather-only random forest with random split 0.953.">
+          <h4>How much variation in soil moisture deficit each approach explains (R²)</h4>
+          <p class="sub">Higher is better. The hatched bar is the score most studies would report.</p>
+          <div class="bars">
+            <div class="bar"><div class="row"><span>Day-of-year climatology</span><span class="num">0.322</span></div><div class="track"><div class="fill" style="--w:32.2%"></div></div></div>
+            <div class="bar"><div class="row"><span>Water-balance baseline</span><span class="num">0.644</span></div><div class="track"><div class="fill" style="--w:64.4%"></div></div></div>
+            <div class="bar hi"><div class="row"><span>Weather-only RF · unseen station</span><span class="num">0.880</span></div><div class="track"><div class="fill" style="--w:88%"></div></div></div>
+            <div class="bar"><div class="row"><span>Fully instrumented RF · unseen station</span><span class="num">0.907</span></div><div class="track"><div class="fill" style="--w:90.7%"></div></div></div>
+            <div class="bar opt"><div class="row"><span>Weather-only RF · random split</span><span class="num">0.953</span></div><div class="track"><div class="fill" style="--w:95.3%"></div></div></div>
+          </div>
+          <div class="axis"><span>0</span><span>0.25</span><span>0.50</span><span>0.75</span><span>1.00</span></div>
+          <div class="legend"><span><i style="background:linear-gradient(90deg,#166534,#A3E635)"></i>My headline result</span><span><i style="background:repeating-linear-gradient(45deg,#3D5A46 0 3px,#24362B 3px 6px)"></i>Optimistic random split</span></div>
+        </div>
+        <div class="findings">
+          <div class="finding rv"><div class="k">The gap</div><p>On series with lag-1 autocorrelation of 0.98, random 3-fold splits leak information. Holding out whole stations raises MAE from 1.43 to 2.23 mm, 56% higher (RMSE 58% higher).</p></div>
+          <div class="finding rv"><div class="k">Sensor-free works</div><p>Rainfall, temperature and wind alone stay within 0.33 mm MAE of a fully instrumented model and clearly beat the FAO-56 water-balance baseline.</p></div>
+          <div class="finding rv"><div class="k">Where it breaks</div><p>The 2018 drought at withheld Moore Park (R² 0.745, MAE 6.90 mm) is the main failure mode. That points to physics-guided, uncertainty-aware sequence models, which is my PhD direction.</p></div>
+          <div class="tags rv"><span class="tag lime">Random Forest</span><span class="tag">LOSO · LOYO validation</span><span class="tag">Zero target leakage</span><span class="tag">Reproducible</span></div>
+          <div class="rv"><a class="pill" href="https://github.com/vigneshgunnala/smd-heldout-validation" target="_blank" rel="noopener">Code, data &amp; figures ↗</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div><div class="eyebrow">Research projects</div><h2>From drones <em>to drought</em></h2></div>
+        <p>Three projects, one thread: using machine learning to help farms see and manage water and crops better.</p>
+      </div>
+      <div class="projects">
+        <article class="proj rv">
+          <div class="art"><canvas data-art="lines" aria-hidden="true"></canvas></div>
+          <div class="body">
+            <div class="meta">2026 · Independent study</div>
+            <h4>Station-held-out validation of SMD models</h4>
+            <p>Weather-only random forests for Met Éireann soil moisture deficit, tested at unseen stations and unseen years.</p>
+            <div class="tags"><span class="tag">scikit-learn</span><span class="tag">SHAP</span><span class="tag">FAO-56</span></div>
+            <div class="foot"><a href="https://github.com/vigneshgunnala/smd-heldout-validation" target="_blank" rel="noopener">View repository ↗</a></div>
+          </div>
+        </article>
+        <article class="proj rv">
+          <div class="art"><canvas data-art="grid" aria-hidden="true"></canvas></div>
+          <div class="body">
+            <div class="meta">2024–2025 · MSc thesis, TUS</div>
+            <h4>Sensor-free smart irrigation for Ireland</h4>
+            <p>Net Irrigation Requirement for barley, wheat, potatoes and grass from 15 years of weather in seven counties. RF, XGBoost and LSTM under strict chronological validation, explained with SHAP. Supervised by Dr Eric McNamara.</p>
+            <div class="tags"><span class="tag">XGBoost</span><span class="tag">LSTM</span><span class="tag">ET₀</span></div>
+            <div class="foot"><a href="https://github.com/Vignesh22-hub" target="_blank" rel="noopener">GitHub profile ↗</a></div>
+          </div>
+        </article>
+        <article class="proj rv">
+          <div class="art"><canvas data-art="boxes" aria-hidden="true"></canvas></div>
+          <div class="body">
+            <div class="meta">2020–2024 · Undergraduate research</div>
+            <h4>Drone-based object detection for smart farming</h4>
+            <p>A YOLOv5 computer-vision pipeline for real-time detection on farmland UAV imagery. Presented at ICRTACES 2024 and published in AIP Conference Proceedings.</p>
+            <div class="tags"><span class="tag">YOLOv5</span><span class="tag">Computer vision</span><span class="tag">UAV</span></div>
+            <div class="foot"><a href="https://doi.org/10.1063/5.0298501" target="_blank" rel="noopener">Read the paper ↗</a></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="experience" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div><div class="eyebrow">Experience &amp; education</div><h2>The <em>path</em> so far</h2></div>
+        <p>Research training in Ireland, an engineering degree in India, and hands-on data work and teaching along the way.</p>
+      </div>
+      <div class="timeline">
+        <div class="tl rv"><div class="when">Sep 2024 – Oct 2025</div><div><h4>MSc in Data Analytics (NFQ Level 9)</h4><div class="where">Technological University of the Shannon (TUS), Limerick, Ireland</div><ul><li>Thesis: AI-Driven Smart Irrigation System for Water-Efficient Farming in Ireland.</li><li>Modules: Research Methods, Statistics for Data Analytics, Interpretation of Data.</li></ul></div><span class="kind">Education</span></div>
+        <div class="tl rv"><div class="when">Jan 2023 – Jun 2024</div><div><h4>Software Development (Data &amp; Analytics)</h4><div class="where">ConectYu, Hyderabad, India</div><ul><li>Cleaned, validated and reconciled operational datasets in Python, SQL and Excel.</li><li>Automated data-preparation and validation pipelines with reusable scripts.</li></ul></div><span class="kind">Industry</span></div>
+        <div class="tl rv"><div class="when">2020 – 2024</div><div><h4>Peer Instructor</h4><div class="where">Department of CSE, Vel Tech University, Chennai</div><ul><li>Led peer-teaching sessions and revision clinics on programming and data concepts for fellow undergraduates.</li></ul></div><span class="kind">Teaching</span></div>
+        <div class="tl rv"><div class="when">Jun 2020 – Jul 2024</div><div><h4>B.Tech in Computer Science &amp; Engineering</h4><div class="where">Vel Tech Rangarajan Dr. Sagunthala R&amp;D Institute, Chennai · CGPA 8.51 / 10</div></div><span class="kind">Education</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="publications" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div><div class="eyebrow">Publications</div><h2>On the <em>record</em></h2></div>
+        <p>One peer-reviewed paper and one manuscript prepared for journal submission.</p>
+      </div>
+      <div class="pubs">
+        <article class="pub rv">
+          <div class="status ok">Published<br>2026</div>
+          <div>
+            <p class="title">Dynamic object detection for smart farming using drone technology</p>
+            <p class="authors">Umanandhini, D., Gunnala, R., &amp; <b>Gunnala, V.</b> · <i>AIP Conference Proceedings</i>, 3345(1), Article 020190 (ICRTACES 2024)</p>
+            <a href="https://doi.org/10.1063/5.0298501" target="_blank" rel="noopener">DOI: 10.1063/5.0298501 ↗</a>
+          </div>
+        </article>
+        <article class="pub rv">
+          <div class="status prep">Manuscript<br>prepared</div>
+          <div>
+            <p class="title">Random train–test splits overstate the accuracy of machine-learning soil moisture deficit estimates at unseen sites: a station-held-out evaluation using Met Éireann data</p>
+            <p class="authors"><b>Gunnala, V.</b> · prepared for the <i>Irish Journal of Agricultural and Food Research</i></p>
+            <a href="https://github.com/vigneshgunnala/smd-heldout-validation" target="_blank" rel="noopener">Code &amp; data ↗</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div><div class="eyebrow">Toolkit</div><h2>Methods <em>&amp;</em> tools</h2></div>
+        <p>Interests ahead: Sentinel-1/2 and SMAP assimilation, out-of-distribution generalisation at unseen sites, and uncertainty-aware forecasting for drought and salinity intrusion.</p>
+      </div>
+      <div class="skills">
+        <div class="skill rv"><h4>Programming &amp; ML</h4><ul><li>Python · pandas · NumPy</li><li>scikit-learn · XGBoost</li><li>TensorFlow / Keras</li><li>SHAP · SQL · R</li></ul></div>
+        <div class="skill rv"><h4>Modelling &amp; validation</h4><ul><li>Random Forest · LSTM · YOLOv5</li><li>Spatial &amp; temporal hold-out CV</li><li>Time-series feature engineering</li><li>FAO-56 ET &amp; water balance</li></ul></div>
+        <div class="skill rv"><h4>Applied AI &amp; LLMs</h4><ul><li>Retrieval-augmented generation</li><li>LangChain · Hugging Face</li><li>FAISS · pgvector</li><li>Claude API · Streamlit</li></ul></div>
+        <div class="skill rv"><h4>Data &amp; certifications</h4><ul><li>Met Éireann · ESDAC soils</li><li>Git · Jupyter · Colab</li><li>Power BI · Tableau</li><li>AWS Academy ML &amp; Cloud Foundations</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="wrap">
+      <div class="eyebrow rv" style="text-align:center">Contact</div>
+      <h2 class="rv">Let's grow <em>this</em> together</h2>
+      <p class="lead rv">I'm looking for a funded PhD in agricultural &amp; biological engineering, hydrology or water management, starting Fall 2027. If your lab works on irrigation, soil moisture or environmental ML, I'd love to talk.</p>
+      <div class="cgrid rv">
+        <div class="cbox"><span class="k">Email</span><span class="v" id="email">vigneshgunnala440@gmail.com</span><button type="button" id="copy">Copy email</button></div>
+        <a class="cbox" href="https://www.linkedin.com/in/vignesh-gunnala-5547711b4/" target="_blank" rel="noopener"><span class="k">LinkedIn</span><span class="v">vignesh-gunnala ↗</span></a>
+        <a class="cbox" href="https://github.com/vigneshgunnala" target="_blank" rel="noopener"><span class="k">GitHub</span><span class="v">vigneshgunnala ↗</span></a>
+      </div>
+      <div class="center-cta rv"><a class="pill solid" href="Vignesh_Gunnala_CV.pdf" target="_blank" rel="noopener">Download full CV (PDF)</a><span class="pill" style="cursor:default">References available on request</span></div>
+    </div>
+  </section>
 </main>
-<footer class="gutter"><div class="inner">Vignesh Gunnala · Limerick, Ireland</div></footer>
+
+<footer><div class="wrap"><span>© 2026 Vignesh Gunnala · Limerick, Ireland</span><span class="mono">Built for honest validation 🌱</span></div></footer>
 
 <script>
-document.getElementById('copy-email').addEventListener('click', function(){
-  var b=this, t=document.getElementById('email').textContent;
-  var done=function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1600)};
-  try{navigator.clipboard.writeText(t).then(done,function(){sel()})}catch(e){sel()}
-  function sel(){var r=document.createRange();r.selectNodeContents(document.getElementById('email'));var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected'}
-});
+(function(){
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Loader counter */
+  var pct=document.getElementById('pct'), t0=performance.now();
+  if(!reduce){(function tick(now){var p=Math.min(1,(now-t0)/1600);pct.textContent=Math.round(100*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(tick)})(t0)}
+  setTimeout(function(){var l=document.getElementById('loader');if(l)l.remove()},2400);
+
+  /* Nav background */
+  var nav=document.getElementById('nav');
+  function onScroll(){nav.classList.toggle('solid',scrollY>40)}
+  addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  /* Headline rotator */
+  var sets=[].slice.call(document.querySelectorAll('#rotator .set')),i=0;
+  if(!reduce&&sets.length>1){setInterval(function(){var cur=sets[i];i=(i+1)%sets.length;var nx=sets[i];
+    cur.classList.remove('on');cur.classList.add('off');nx.classList.remove('off');nx.classList.add('on');
+    setTimeout(function(){cur.classList.remove('off')},950)},3200)}
+
+  /* Reveal + counters */
+  function count(el){var to=parseFloat(el.dataset.count),dec=+el.dataset.dec||0,s=performance.now();
+    (function f(n){var p=Math.min(1,(n-s)/1400),v=to*(1-Math.pow(1-p,3));el.textContent=dec?v.toFixed(dec):Math.round(v).toLocaleString('en-IE');if(p<1)requestAnimationFrame(f)})(s)}
+  var els=document.querySelectorAll('.rv');
+  if('IntersectionObserver' in window&&!reduce){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;e.target.classList.add('in');
+      e.target.querySelectorAll('[data-count]').forEach(count);io.unobserve(e.target)})},{threshold:.15,rootMargin:'0px 0px -40px 0px'});
+    els.forEach(function(el){io.observe(el)});
+  }else{els.forEach(function(el){el.classList.add('in')})}
+  setTimeout(function(){els.forEach(function(el){el.classList.add('in')})},6000);
+
+  /* Portrait tilt */
+  var por=document.getElementById('portrait');
+  if(!reduce&&matchMedia('(pointer:fine)').matches){por.addEventListener('mousemove',function(e){var r=por.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    por.style.transform='rotateY('+(x*16)+'deg) rotateX('+(-y*12)+'deg)'});por.addEventListener('mouseleave',function(){por.style.transform=''})}
+
+  /* Copy email */
+  document.getElementById('copy').addEventListener('click',function(){var b=this,t=document.getElementById('email').textContent;
+    function sel(){var r=document.createRange();r.selectNodeContents(document.getElementById('email'));var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected, press ⌘C'}
+    try{navigator.clipboard.writeText(t).then(function(){b.textContent='Copied ✓';setTimeout(function(){b.textContent='Copy email'},1800)},sel)}catch(e){sel()}});
+
+  /* Hero canvas: rain falling into layered soil, moisture glowing where drops land */
+  var cv=document.getElementById('field'),cx=cv.getContext('2d'),W,H,dpr,drops=[],ripples=[],cells=[],ground;
+  function size(){dpr=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);ground=H*.74;
+    cells=[];var step=W<700?22:28;for(var y=ground+16;y<H;y+=step*.7)for(var x=(y/step%2)*step/2;x<W;x+=step)cells.push({x:x,y:y,m:Math.random()*.25})}
+  function drop(){return{x:Math.random()*W*1.1,y:-Math.random()*H*.6,v:6+Math.random()*7,l:10+Math.random()*18}}
+  size();addEventListener('resize',size);for(var k=0;k<(W<700?60:130);k++)drops.push(drop());
+  function frame(){cx.clearRect(0,0,W,H);
+    var g=cx.createLinearGradient(0,ground,0,H);g.addColorStop(0,'rgba(22,101,52,.22)');g.addColorStop(1,'rgba(7,11,8,0)');cx.fillStyle=g;cx.fillRect(0,ground,W,H-ground);
+    cx.strokeStyle='rgba(163,230,53,.28)';cx.lineWidth=1;cx.beginPath();for(var x=0;x<=W;x+=8){var y=ground+Math.sin(x*.012)*4;x?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke();
+    for(var c=0;c<cells.length;c++){var p=cells[c];p.m*=.994;var d=1-(p.y-ground)/(H-ground);cx.fillStyle='rgba(163,230,53,'+(0.06+p.m*.8*d)+')';cx.fillRect(p.x,p.y,2,2)}
+    cx.strokeStyle='rgba(190,230,240,.35)';cx.lineWidth=1;cx.beginPath();
+    for(var j=0;j<drops.length;j++){var r=drops[j];r.y+=r.v;r.x-=r.v*.18;cx.moveTo(r.x,r.y);cx.lineTo(r.x+r.l*.18,r.y-r.l);
+      if(r.y>=ground){ripples.push({x:r.x,y:ground+Math.sin(r.x*.012)*4,r:1,a:.6});
+        for(var c2=0;c2<cells.length;c2++){var q=cells[c2];if(Math.abs(q.x-r.x)<26&&q.y<ground+170)q.m=Math.min(1,q.m+.25*Math.random())}
+        drops[j]=drop()}}
+    cx.stroke();
+    for(var m=ripples.length-1;m>=0;m--){var rp=ripples[m];rp.r+=.9;rp.a*=.94;cx.strokeStyle='rgba(163,230,53,'+rp.a+')';cx.beginPath();cx.ellipse(rp.x,rp.y,rp.r*2.2,rp.r*.5,0,0,Math.PI*2);cx.stroke();if(rp.a<.02)ripples.splice(m,1)}
+    if(!reduce)requestAnimationFrame(frame)}
+  frame();
+
+  /* Project card art */
+  document.querySelectorAll('canvas[data-art]').forEach(function(c){var w=c.clientWidth,h=c.clientHeight,d=Math.min(2,devicePixelRatio||1),x=c.getContext('2d');c.width=w*d;c.height=h*d;x.scale(d,d);
+    var bg=x.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#0D1410');bg.addColorStop(1,'#16221A');x.fillStyle=bg;x.fillRect(0,0,w,h);var t=c.dataset.art;
+    if(t==='lines'){[['#3D5A46',0],['#A3E635',1]].forEach(function(s,n){x.strokeStyle=s[0];x.lineWidth=n?2:1.5;x.beginPath();for(var i=0;i<=w;i+=4){var v=h*.55+Math.sin(i*.03)*h*.18+Math.sin(i*.011+n)*h*.1+(n?Math.sin(i*.09)*4:0);i?x.lineTo(i,v):x.moveTo(i,v)}x.stroke()})}
+    if(t==='grid'){for(var gx=0;gx<14;gx++)for(var gy=0;gy<6;gy++){var a=.08+.6*Math.abs(Math.sin(gx*.6+gy*.9));x.fillStyle='rgba(163,230,53,'+a+')';x.fillRect(16+gx*((w-32)/14),16+gy*((h-32)/6),(w-32)/14-4,(h-32)/6-4)}}
+    if(t==='boxes'){x.fillStyle='rgba(34,163,90,.18)';for(var r=0;r<9;r++)x.fillRect(0,r*h/9,w,h/18);x.strokeStyle='#A3E635';x.lineWidth=1.5;x.font='10px JetBrains Mono, monospace';x.fillStyle='#A3E635';
+      [[.12,.25,.18,.35,'crop .92'],[.45,.18,.14,.28,'crop .88'],[.7,.45,.2,.32,'weed .81']].forEach(function(b){x.strokeRect(b[0]*w,b[1]*h,b[2]*w,b[3]*h);x.fillText(b[4],b[0]*w,b[1]*h-4)})}
+  });
+})();
 </script>
 </body>
 </html>
